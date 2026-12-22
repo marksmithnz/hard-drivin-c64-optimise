@@ -8,12 +8,24 @@ I think the arcade version had something like 5 CPUs and DSPs all running at a w
 
 So anyway ... in the builds section you will see :
 
-harddrivin_clean.prg - this one had a cracker intro removed from it is all.
-harddrivin_clean_fps.prg - clean version with a FPS counter
-harddrivin_fastfill.prg - with the fastfill routing added
-harddrivin_fastfill_fps.prg - fastfill with fps counter
-harddrivin_reu_fastfill.prg - fastfill with REU functions added to speed up a few things and allow code to be swapped out
-harddrivin_reu_smooth.prg - RUN THIS ONE.  Has the janky controls smoothed out, is actually now a playable game .. sort of!
+- harddrivin_clean.prg - this one had a cracker intro removed from it is all.
+
+- harddrivin_clean_fps.prg - clean version with a FPS counter
+
+- harddrivin_fastfill.prg - with the fastfill routing added
+
+- harddrivin_fastfill_fps.prg - fastfill with fps counter
+
+- harddrivin_reu_fastfill.prg - fastfill with REU functions added to speed up a few things and allow code to be swapped out
+
+- harddrivin_reu_smooth.prg - RUN THIS ONE.  Has the janky controls smoothed out, is actually now a playable game .. sort of!
+
+
+You will need a REU now, 512K+
+
+If using vice run it with : 
+
+x64sc.exe -reu -reusize 2048 -autostart harddrivin_reu_smooth.prg
 
 
 This was a fun afternoon of just poking Claude to make changes and tell me how things were strung together in the code.
