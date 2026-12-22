@@ -1,0 +1,96 @@
+553C  A5 01     hook:      lda 0x01
+553E  48                   pha
+553F  A9 35                lda #0x35   ; I/O on, so colour RAM can be written
+5541  85 01                sta 0x01
+5543  18                   clc
+5544  AD FA CB             lda num_lo
+5547  69 F5                adc #245
+5549  8D FA CB             sta num_lo
+554C  AD FB CB             lda num_hi
+554F  69 01                adc #1
+5551  8D FB CB             sta num_hi
+5554  18                   clc
+5555  AD FC CB             lda acc_ticks
+5558  6D D6 C0             adc 0xc0d6
+555B  8D FC CB             sta acc_ticks
+555E  C9 64                cmp #100   ; window of 100 ticks = 2 s
+5560  90 2F                bcc draw
+5562  A9 00                lda #0
+5564  A2 10                ldx #16
+5566  0E FA CB  dloop:     asl num_lo
+5569  2E FB CB             rol num_hi
+556C  2A                   rol
+556D  B0 05                bcs dsub
+556F  CD FC CB             cmp acc_ticks
+5572  90 06                bcc dskip
+5574  ED FC CB  dsub:      sbc acc_ticks
+5577  EE FA CB             inc num_lo
+557A  CA        dskip:     dex
+557B  D0 E9                bne dloop
+557D  AD FA CB             lda num_lo   ; quotient < 256, so num_hi is now 0
+5580  C9 64                cmp #100
+5582  90 02                bcc okval
+5584  A9 63                lda #99   ; 10.0 fps shows as 9.9
+5586  8D FD CB  okval:     sta fps10
+5589  A9 00                lda #0
+558B  8D FA CB             sta num_lo
+558E  8D FC CB             sta acc_ticks
+5591  AD FD CB  draw:      lda fps10
+5594  A2 00                ldx #0
+5596  C9 0A     tens:      cmp #10
+5598  90 05                bcc tdone
+559A  E9 0A                sbc #10
+559C  E8                   inx
+559D  D0 F7                bne tens
+559F  8D E7 55  tdone:     sta g2 + 1
+55A2  0A                   asl
+55A3  0A                   asl
+55A4  6D E7 55             adc g2 + 1
+55A7  69 C8                adc #glyphs & 0xFF
+55A9  8D E7 55             sta g2 + 1
+55AC  8A                   txa
+55AD  8D DE 55             sta g1 + 1
+55B0  0A                   asl
+55B1  0A                   asl
+55B2  6D DE 55             adc g1 + 1
+55B5  69 C8                adc #glyphs & 0xFF
+55B7  8D DE 55             sta g1 + 1
+55BA  A0 07                ldy #7
+55BC  A9 00                lda #0
+55BE  99 68 41  clr:       sta 0x4168
+55C1  99 70 41             sta 0x4170
+55C4  99 78 41             sta 0x4178
+55C7  99 68 61             sta 0x6168
+55CA  99 70 61             sta 0x6170
+55CD  99 78 61             sta 0x6178
+55D0  88                   dey
+55D1  10 EB                bpl clr
+55D3  A9 30                lda #0x30   ; decimal point on line 5
+55D5  8D 75 41             sta 0x4175
+55D8  8D 75 61             sta 0x6175
+55DB  A0 04                ldy #4
+55DD  B9 C8 CB  g1:        lda glyphs   ; operand patched above
+55E0  99 69 41             sta 0x4169
+55E3  99 69 61             sta 0x6169
+55E6  B9 C8 CB  g2:        lda glyphs   ; operand patched above
+55E9  99 79 41             sta 0x4179
+55EC  99 79 61             sta 0x6179
+55EF  88                   dey
+55F0  10 EB                bpl gl
+55F2  A9 01                lda #0x1
+55F4  A2 02                ldx #2
+55F6  9D 2D D8  col:       sta 0xd82d
+55F9  CA                   dex
+55FA  10 FA                bpl col
+55FC  68                   pla
+55FD  85 01                sta 0x01
+55FF  AD D5 C0             lda 0xc0d5   ; the instruction the hook replaced
+5602  60                   rts
+
+CBC8  FC CC CC  glyphs:    .byte (50)  ; glyphs
+CBFA  00        num_lo:    .byte (1)  ; num_lo
+CBFB  00        num_hi:    .byte (1)  ; num_hi
+CBFC  00        acc_ticks: .byte (1)  ; acc_ticks
+CBFD  00        fps10:     .byte (1)  ; fps10
+
+0AE1  20 3C 55  (hook: was AD D5 C0 = LDA $C0D5)
