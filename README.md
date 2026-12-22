@@ -20,6 +20,8 @@ So anyway ... in the builds section you will see :
 
 - harddrivin_reu_smooth.prg - RUN THIS ONE.  Has the janky controls smoothed out, is actually now a playable game .. sort of!
 
+- harddrivin_c128_2mhz.prg - If you have a C128 or a system that uses $D030 to switch speeds give this a go
+
 
 You will need a REU now, 512K+
 
